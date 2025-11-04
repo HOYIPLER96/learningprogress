@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习进度查看 | Learning Progress View</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 25px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    
+    .lang-switch {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .lang-btn {
+      padding: 8px 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+    
+    .lang-btn.active {
+      background: white;
+      color: #667eea;
+      border-color: white;
+    }
+    
+    .content {
+      padding: 30px;
+    }
+    
+    .student-info {
+      text-align: center;
+      padding: 30px 0;
+      border-bottom: 2px solid #e0e0e0;
+      margin-bottom: 30px;
+    }
+    
+    .student-name {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .student-class {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    
+    .current-month {
+      font-size: 16px;
+      color: #999;
+    }
+    
+    .section {
+      margin-bottom: 30px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .info-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .info-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    
+    .info-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .progress-section {
+      margin: 20px 0;
+    }
+    
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+    }
+    
+    .score-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      margin: 30px 0;
+    }
+    
+    .score-label {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+    
+    .score-value {
+      font-size: 48px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    
+    .comments-box {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border-left: 4px solid #28a745;
+    }
+    
+    .comments-box.improvements {
+      border-left-color: #ffc107;
+    }
+    
+    .comments-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .comments-text {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #555;
+      white-space: pre-wrap;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    
+    .badge-success {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .badge-warning {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .badge-danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+    
+    .history-section {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 2px solid #e0e0e0;
+    }
+    
+    .history-item {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .history-date {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 data-i18n="title">学习进度查看</h1>
+      <div class="lang-switch">
+        <button class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+        <button class="lang-btn" onclick="switchLanguage('en')">English</button>
+      </div>
+    </div>
+    
+    <div class="content" id="content">
+      <div class="empty-state">
+        <div class="empty-state-icon">📚</div>
+        <h3 data-i18n="loading">正在加载...</h3>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // 双语翻译数据
+    const translations = {
+      zh: {
+        title: "学习进度查看",
+        loading: "正在加载...",
+        studentName: "学生姓名",
+        class: "班级",
+        currentMonth: "本月日期",
+        learnedPoints: "本月已学知识点",
+        masteryStatus: "掌握情况",
+        mastered: "已掌握",
+        needReview: "待巩固",
+        notMastered: "未掌握",
+        homeworkRate: "作业完成率",
+        participation: "课堂参与度",
+        high: "高",
+        medium: "中",
+        low: "低",
+        classPerformance: "课堂表现",
+        homeworkQuality: "作业质量",
+        testScore: "测试成绩",
+        overallScore: "评分详情",
+        strengths: "优点评语",
+        improvements: "待改善方向",
+        history: "历史记录",
+        noHistory: "暂无历史记录",
+        notFound: "未找到学生信息"
+      },
+      en: {
+        title: "Learning Progress View",
+        loading: "Loading...",
+        studentName: "Student Name",
+        class: "Class",
+        currentMonth: "Current Month",
+        learnedPoints: "Monthly Learned Knowledge Points",
+        masteryStatus: "Mastery Status",
+        mastered: "Mastered",
+        needReview: "Need Review",
+        notMastered: "Not Mastered",
+        homeworkRate: "Homework Completion Rate",
+        participation: "Class Participation",
+        high: "High",
+        medium: "Medium",
+        low: "Low",
+        classPerformance: "Class Performance",
+        homeworkQuality: "Homework Quality",
+        testScore: "Test Score",
+        overallScore: "Overall Score",
+        strengths: "Strengths Comments",
+        improvements: "Areas for Improvement",
+        history: "History Records",
+        noHistory: "No history records",
+        notFound: "Student information not found"
+      }
+    };
+    
+    // 获取URL参数
+    const urlParams = new URLSearchParams(window.location.search);
+    const studentId = urlParams.get('id');
+    let currentLanguage = urlParams.get('lang') || localStorage.getItem('language') || 'zh';
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!studentId) {
+        showError(translations[currentLanguage].notFound);
+        return;
+      }
+      loadLanguage();
+      loadStudentData();
+    });
+    
+    // 切换语言
+    function switchLanguage(lang) {
+      currentLanguage = lang;
+      localStorage.setItem('language', lang);
+      loadLanguage();
+      loadStudentData();
+      // 更新URL
+      const newUrl = new URL(window.location);
+      newUrl.searchParams.set('lang', lang);
+      window.history.pushState({}, '', newUrl);
+    }
+    
+    // 加载语言
+    function loadLanguage() {
+      const t = translations[currentLanguage];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      
+      // 更新语言按钮状态
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`.lang-btn[onclick*="${currentLanguage}"]`).classList.add('active');
+    }
+    
+    // 加载学生数据
+    function loadStudentData() {
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      const student = students.find(s => s.id === studentId);
+      
+      if (!student) {
+        showError(translations[currentLanguage].notFound);
+        return;
+      }
+      
+      renderStudent(student);
+      
+      // 加载历史记录
+      loadHistory(students);
+    }
+    
+    // 渲染学生信息
+    function renderStudent(student) {
+      const t = translations[currentLanguage];
+      const month = formatMonth(student.currentMonth);
+      
+      const masteryStatusMap = {
+        zh: { mastered: '已掌握', needReview: '待巩固', notMastered: '未掌握' },
+        en: { mastered: 'Mastered', needReview: 'Need Review', notMastered: 'Not Mastered' }
+      };
+      
+      const participationMap = {
+        zh: { high: '高', medium: '中', low: '低' },
+        en: { high: 'High', medium: 'Medium', low: 'Low' }
+      };
+      
+      const content = `
+        <div class="student-info">
+          <div class="student-name">${student.name}</div>
+          <div class="student-class">${t.class}: ${student.class}</div>
+          <div class="current-month">${t.currentMonth}: ${month}</div>
+        </div>
+        
+        <div class="section">
+          <div class="section-title" data-i18n="learnedPoints">本月已学知识点</div>
+          <div class="comments-box">
+            <div class="comments-text">${student.learnedPoints || '-'}</div>
+          </div>
+        </div>
+        
+        <div class="section">
+          <div class="section-title" data-i18n="masteryStatus">学习表现</div>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-label" data-i18n="masteryStatus">掌握情况</div>
+              <div class="info-value">${masteryStatusMap[currentLanguage][student.masteryStatus]}</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label" data-i18n="participation">课堂参与度</div>
+              <div class="info-value">${participationMap[currentLanguage][student.participation]}</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label" data-i18n="homeworkRate">作业完成率</div>
+              <div class="info-value">${student.homeworkRate}%</div>
+            </div>
+          </div>
+          
+          <div class="progress-section">
+            <div class="progress-label">
+              <span data-i18n="homeworkRate">作业完成率</span>
+              <span>${student.homeworkRate}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${student.homeworkRate}%"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="section">
+          <div class="section-title" data-i18n="overallScore">评分详情</div>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-label" data-i18n="classPerformance">课堂表现</div>
+              <div class="info-value">${student.classPerformance}/5</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label" data-i18n="homeworkQuality">作业质量</div>
+              <div class="info-value">${student.homeworkQuality}/5</div>
+            </div>
+            ${student.testScore && student.testScore > 0 ? `
+            <div class="info-card">
+              <div class="info-label" data-i18n="testScore">测试成绩</div>
+              <div class="info-value">${student.testScore}/100</div>
+            </div>
+            ` : ''}
+          </div>
+        </div>
+        
+        <div class="section">
+          <div class="comments-box">
+            <div class="comments-label" data-i18n="strengths">优点评语</div>
+            <div class="comments-text">${student.strengths || '-'}</div>
+          </div>
+          
+          <div class="comments-box improvements">
+            <div class="comments-label" data-i18n="improvements">待改善方向</div>
+            <div class="comments-text">${student.improvements || '-'}</div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('content').innerHTML = content;
+      loadLanguage();
+    }
+    
+    // 加载历史记录
+    function loadHistory(allStudents) {
+      const studentRecords = allStudents.filter(s => 
+        s.name === allStudents.find(st => st.id === studentId)?.name
+      ).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      
+      if (studentRecords.length <= 1) return; // 只有一条记录，不显示历史
+      
+      const t = translations[currentLanguage];
+      const historyHtml = `
+        <div class="history-section">
+          <div class="section-title" data-i18n="history">历史记录</div>
+          ${studentRecords.slice(1).map(record => {
+            const date = new Date(record.updatedAt);
+            const month = formatMonth(record.currentMonth);
+            return `
+              <div class="history-item">
+                <div class="history-date">${month} - ${date.toLocaleDateString()}</div>
+                <div style="display: grid; grid-template-columns: ${record.testScore && record.testScore > 0 ? 'repeat(2, 1fr)' : '1fr'}; gap: 15px; margin-top: 10px;">
+                  <div>
+                    <div style="font-size: 12px; color: #666;" data-i18n="homeworkRate">作业完成率</div>
+                    <div style="font-size: 18px; font-weight: bold; color: #667eea;">${record.homeworkRate}%</div>
+                  </div>
+                  ${record.testScore && record.testScore > 0 ? `
+                  <div>
+                    <div style="font-size: 12px; color: #666;" data-i18n="testScore">测试成绩</div>
+                    <div style="font-size: 18px; font-weight: bold; color: #667eea;">${record.testScore}</div>
+                  </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      
+      document.getElementById('content').innerHTML += historyHtml;
+      loadLanguage();
+    }
+    
+    // 格式化月份
+    function formatMonth(monthStr) {
+      if (!monthStr) return '';
+      const [year, month] = monthStr.split('-');
+      const months = {
+        zh: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+        en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      };
+      return currentLanguage === 'zh' 
+        ? `${year}年${months.zh[parseInt(month) - 1]}` 
+        : `${months.en[parseInt(month) - 1]} ${year}`;
+    }
+    
+    // 显示错误
+    function showError(message) {
+      document.getElementById('content').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">❌</div>
+          <h3>${message}</h3>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
+
